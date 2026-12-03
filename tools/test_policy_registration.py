@@ -41,7 +41,7 @@ def run_case(binary, root, case):
             raw = self.rfile.read(int(self.headers["Content-Length"]))
             assert len(raw) < 65536
             request = json.loads(raw)
-            assert request["model"] == "anthropic/claude-haiku-4.5"
+            assert request["model"] == "anthropic/claude-haiku-5.5"
             seat = int(self.headers["X-Coworld-Player-Slot"])
             assert seat == 0 and len(calls) < 8
             action = {"line": "A", "run": 6, "maint": 3, "notes": "fixture"}
@@ -134,7 +134,7 @@ def run_case(binary, root, case):
     }
     if case != "native-missing-credentials":
         env["COWORLD_LLM_ENDPOINT"] = f"http://127.0.0.1:{fixture.server_port}"
-        env["COWORLD_LLM_MODEL"] = "anthropic/claude-haiku-4.5"
+        env["COWORLD_LLM_MODEL"] = "anthropic/claude-haiku-5.5"
     command = [
         str(binary),
         "--host:127.0.0.1",

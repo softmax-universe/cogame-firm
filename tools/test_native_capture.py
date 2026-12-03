@@ -314,7 +314,7 @@ def serve_profile(request, raw, began):
     assert shift_match is not None
     shift = int(shift_match[1])
     assert request.path == "/v1/messages" and 0 <= seat < 5 and 0 <= shift < 8
-    assert body["model"] == "anthropic/claude-haiku-4.5" and body["max_tokens"] == 800
+    assert body["model"] == "anthropic/claude-haiku-5.5" and body["max_tokens"] == 800
     assert not any(
         k.lower() in {"authorization", "x-api-key", "cookie"} for k in request.headers
     )
@@ -500,7 +500,7 @@ class Fixture(http.server.BaseHTTPRequestHandler):
         shift = int(shift_match[1])
         assert self.path == "/v1/messages" and 0 <= slot < 5 and 0 <= shift < 8
         assert (
-            body["model"] == "anthropic/claude-haiku-4.5" and body["max_tokens"] == 800
+            body["model"] == "anthropic/claude-haiku-5.5" and body["max_tokens"] == 800
         )
         assert ("THE BOARD:" in user) == (slot == manager)
         assert ("YOUR MACHINE:" in user) == (slot != manager)
