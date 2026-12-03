@@ -713,7 +713,7 @@ proc checkNotebookCohort(args: seq[string]) =
         doAssert attempt["request"] == parseJson(body)
         var user = before.userPrompt(seat, operatorPrompt)
         if index > 0: user.add("\nYour previous reply was invalid. Respond with ONLY the requested JSON object.")
-        doAssert attempt["request"]["model"].getStr() == "anthropic/claude-haiku-4.5"
+        doAssert attempt["request"]["model"].getStr() == "anthropic/claude-haiku-5.5"
         doAssert attempt["request"]["max_tokens"].getInt() == 800
         doAssert attempt["request"]["system"].getStr() == before.systemPrompt(seat, selection)
         doAssert attempt["request"]["messages"][0]["content"].getStr() == user
