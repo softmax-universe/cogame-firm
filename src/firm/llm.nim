@@ -559,6 +559,8 @@ proc requestFor(client: LlmClient, system, user: string, slot: int):
     result.url = client.bedrockUrl()
   elif client.transport == ltSidecar:
     body["model"] = %client.model
+    if client.model == "anthropic/claude-haiku-5.5":
+      body["thinking"] = %*{"type": "disabled"}
     headers["anthropic-version"] = AnthropicVersion
     result.url = client.sidecarEndpoint & "/v1/messages"
   else:
@@ -581,16 +583,16 @@ proc textOf(client: LlmClient, response: Response, error, url: string):
   if error.len > 0:
     raise newException(LlmInfraError, "llm transport: " & error)
   if response.code == 401 or response.code == 403:
-    let detail = response.body.runeSubStr(0, 400)
+    let detail = quotedHead(response.body)
     client.disabled = true
     raise newException(LlmInfraError,
       "llm auth failed (" & $response.code & ") at " & url & ": " & detail)
   if response.code == 429:
-    let detail = response.body.runeSubStr(0, 300)
+    let detail = quotedHead(response.body)
     raise newException(LlmInfraError, "llm throttled (429): " & detail)
   if response.code < 200 or response.code >= 300:
     raise newException(LlmInfraError, "anthropic error " & $response.code &
-      ": " & response.body.runeSubStr(0, 300))
+      ": " & quotedHead(response.body))
   let payload = parseJson(response.body)
   if payload{"stop_reason"}.getStr() == "refusal":
     raise newException(FirmError, "anthropic refusal")
@@ -599,7 +601,7 @@ proc textOf(client: LlmClient, response: Response, error, url: string):
       result.add(contentBlock{"text"}.getStr())
   if payload{"stop_reason"}.getStr() == "max_tokens" and '{' notin result:
     raise newException(FirmError, "reply cut off at max_tokens before " &
-      "any JSON: " & result.runeSubStr(0, 160).replace("\n", " "))
+      "any JSON: " & quotedHead(result))
 
 proc cleanText*(text: string, limit: int): string =
   ## Text over the cap is cut at a RUNE boundary with the cut marked, so a
